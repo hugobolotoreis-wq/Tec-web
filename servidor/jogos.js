@@ -5,11 +5,22 @@ const dados = require("./dados");
 
 const TEMPO_LIMITE = 2 * 60 * 1000;
 
-const jogos = {};     // id do jogo -> jogo
-const aEspera = {};   // grupo -> id do jogo à espera de adversário
+// Sem protótipo: um game "constructor" ou "__proto__" não encontra nada herdado de Object
+const jogos = Object.create(null);     // id do jogo -> jogo
+const aEspera = Object.create(null);   // grupo -> id do jogo à espera de adversário
 
 function existe(id, nick) {
   return jogos[id] !== undefined && jogos[id].jogadores.includes(nick);
+}
+
+// O jogo (a decorrer ou à espera) em que o nick já está, ou undefined
+function jogoDe(nick) {
+  for (const id in jogos) {
+    if (jogos[id].jogadores.includes(nick)) {
+      return id;
+    }
+  }
+  return undefined;
 }
 
 function adversario(jogo, nick) {
@@ -20,15 +31,18 @@ function adversario(jogo, nick) {
   }
 }
 
+// Quem já está num jogo recebe esse jogo (ex.: recarregou a página): nunca fica em dois
 function join(grupo, nick) {
+  const atual = jogoDe(nick);
+  if (atual !== undefined) {
+    return atual;
+  }
   const id = aEspera[grupo];
   if (id !== undefined) {
     const jogo = jogos[id];
-    if (jogo.jogadores[0] !== nick) {
-      delete aEspera[grupo];
-      jogo.jogadores.push(nick);
-      comecar(jogo);
-    }
+    delete aEspera[grupo];
+    jogo.jogadores.push(nick);
+    comecar(jogo);
     return id;
   }
   const novo = crypto.createHash("md5").update(grupo + nick + Date.now()).digest("hex");
@@ -96,6 +110,11 @@ function update(id, nick, res) {
   res.on("close", function () {
     if (jogo.respostas[nick] === res) {
       delete jogo.respostas[nick];
+      // Fechou a página à espera de adversário: deixa de estar à espera
+      if (jogo.vez === null && jogos[id] === jogo) {
+        delete aEspera[jogo.grupo];
+        delete jogos[id];
+      }
     }
   });
   if (jogo.vez !== null) {

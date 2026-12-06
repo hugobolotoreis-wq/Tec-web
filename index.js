@@ -4,7 +4,7 @@ const pedidos = require("./servidor/pedidos");
 const estaticos = require("./servidor/estaticos");
 
 const GRUPO = 11;
-const PORTA = 8100 + GRUPO;
+const PORTA = Number(process.env.PORTA) || 8100 + GRUPO;  // PORTA=9000 node index.js para testar
 
 // No twserver o servidor também é chamado com o prefixo /grupoXX
 function tirarPrefixo(caminho) {
@@ -55,7 +55,12 @@ function processar(req, res) {
         pedidos.responder(res, 400, { error: "Request must be a JSON object" });
         return;
       }
-      pedidos.funcoes[funcao](pedido, res);
+      try {
+        pedidos.funcoes[funcao](pedido, res);
+      } catch (erro) {
+        console.log("Erro em " + funcao + ": " + erro.message);
+        pedidos.responder(res, 500, { error: "Internal server error" });
+      }
     });
   } else if (req.method === "GET") {
     estaticos.servir(caminho, res);
@@ -64,6 +69,18 @@ function processar(req, res) {
   }
 }
 
-http.createServer(processar).listen(PORTA, function () {
+// Um erro inesperado num pedido responde 500 em vez de parar o servidor (e os jogos de todos)
+function processarComSeguranca(req, res) {
+  try {
+    processar(req, res);
+  } catch (erro) {
+    console.log("Erro a processar " + req.url + ": " + erro.message);
+    if (!res.headersSent) {
+      pedidos.responder(res, 500, { error: "Internal server error" });
+    }
+  }
+}
+
+http.createServer(processarComSeguranca).listen(PORTA, function () {
   console.log("Servidor à escuta na porta " + PORTA);
 });

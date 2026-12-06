@@ -3,15 +3,20 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const PASTA = path.join(__dirname, "..", "dados");
+const PASTA = process.env.DADOS || path.join(__dirname, "..", "dados");
 const FICHEIRO_UTILIZADORES = path.join(PASTA, "utilizadores.json");
 const FICHEIRO_CLASSIFICACOES = path.join(PASTA, "classificacoes.json");
 
+// Objetos sem protótipo: um nick "constructor" ou "__proto__" é um nick como os outros
+function semPrototipo(objeto) {
+  return Object.assign(Object.create(null), objeto);
+}
+
 function ler(ficheiro) {
   if (!fs.existsSync(ficheiro)) {
-    return {};
+    return semPrototipo({});
   }
-  return JSON.parse(fs.readFileSync(ficheiro, "utf8"));
+  return semPrototipo(JSON.parse(fs.readFileSync(ficheiro, "utf8")));
 }
 
 function guardar(ficheiro, valor) {
@@ -29,6 +34,9 @@ function guardar(ficheiro, valor) {
 const utilizadores = ler(FICHEIRO_UTILIZADORES);
 // { grupo: { nick: { victories, games } } }
 const classificacoes = ler(FICHEIRO_CLASSIFICACOES);
+for (const grupo in classificacoes) {
+  classificacoes[grupo] = semPrototipo(classificacoes[grupo]);
+}
 
 function cifrar(nick, password) {
   return crypto.createHash("sha256").update(nick + ":" + password).digest("hex");
@@ -51,7 +59,7 @@ function autenticar(nick, password) {
 
 function registarJogo(grupo, jogadores, vencedor) {
   if (classificacoes[grupo] === undefined) {
-    classificacoes[grupo] = {};
+    classificacoes[grupo] = semPrototipo({});
   }
   const tabela = classificacoes[grupo];
   for (let i = 0; i < jogadores.length; i++) {
