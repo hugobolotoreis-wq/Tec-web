@@ -10,6 +10,7 @@ class Game {
     this.selecionada = null;    
     this.caminho = [];         
     this.capturadas = [];     
+    this.ultimoCaminho = [];
     this.podiamCapturar = [];   
     this.sopraveis = [];        
     this.jogadasSemCaptura = 0;
@@ -25,6 +26,7 @@ class Game {
     this.tabuleiro = new Board();
     this.tabuleiro.posicaoInicial();
     this.nivel = nivel;
+    this.ultimoCaminho = [];
     this.sopraveis = [];
     this.jogadasSemCaptura = 0;
     this.computadorPropos = false;
@@ -86,6 +88,7 @@ class Game {
 
   terminarJogada() {
     this.sopraveis = this.calcularSopraveis();
+    this.ultimoCaminho = this.caminho.slice();
     for (let i = 0; i < this.capturadas.length; i++) {
       this.tabuleiro.removerPeca(this.capturadas[i]);
     }
@@ -140,6 +143,15 @@ class Game {
     this.tabuleiro.obterPeca(saltada).capturada = true;
     this.caminho.push(destino);
     this.capturadas.push(saltada);
+  }
+
+  // A jogada em curso, ou a última que se fez, para marcar no canvas
+  caminhoParaDesenhar() {
+    if (this.caminho.length > 1) {
+      return this.caminho;
+    } else {
+      return this.ultimoCaminho;
+    }
   }
 
   posicaoAtual() {

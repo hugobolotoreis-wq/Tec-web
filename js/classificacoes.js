@@ -50,11 +50,16 @@ function criarLinha(textos) {
 }
 
 
-function preencherClassificacoes() {
-  const corpo = document.getElementById("corpoClassificacoes");
+function limparTabela(corpo) {
   while (corpo.firstChild) {
     corpo.removeChild(corpo.firstChild);
   }
+}
+
+
+function preencherClassificacoes() {
+  const corpo = document.getElementById("corpoClassificacoes");
+  limparTabela(corpo);
   const dados = lerClassificacoes();
   const niveis = ["facil", "medio", "dificil"];
   let linhas = 0;
@@ -71,4 +76,27 @@ function preencherClassificacoes() {
   if (linhas === 0) {
     corpo.appendChild(criarLinha(["Ainda não há resultados", "-", "-", "-", "-"]));
   }
+}
+
+
+// Jogos em rede: a tabela vem do servidor (ranking do grupo)
+function preencherRanking() {
+  const corpo = document.getElementById("corpoRanking");
+  limparTabela(corpo);
+  corpo.appendChild(criarLinha(["A carregar...", "-", "-"]));
+  pedido("ranking", { group: GRUPO })
+    .then(function (resposta) {
+      limparTabela(corpo);
+      for (let i = 0; i < resposta.ranking.length; i++) {
+        const linha = resposta.ranking[i];
+        corpo.appendChild(criarLinha([linha.nick, linha.victories, linha.games]));
+      }
+      if (resposta.ranking.length === 0) {
+        corpo.appendChild(criarLinha(["Ainda não há resultados", "-", "-"]));
+      }
+    })
+    .catch(function (erro) {
+      limparTabela(corpo);
+      corpo.appendChild(criarLinha(["Erro do servidor: " + erro.message, "-", "-"]));
+    });
 }

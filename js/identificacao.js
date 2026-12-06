@@ -31,7 +31,7 @@ function entrar() {
     avisoIdentificacao("Preenche o utilizador e a senha.");
     return;
   }
-  iniciarSessao(nome);
+  autenticar(nome, senha);
 }
 
 
@@ -47,12 +47,31 @@ function registar() {
     avisoIdentificacao("As senhas não são iguais.");
     return;
   }
-  iniciarSessao(nome);
+  autenticar(nome, senha);
 }
 
 
-function iniciarSessao(nome) {
+// O register do servidor regista um nick novo ou confirma a senha de um que já existe
+function autenticar(nome, senha) {
+  avisoIdentificacao("A verificar...");
+  pedido("register", { nick: nome, password: senha })
+    .then(function () {
+      iniciarSessao(nome, senha);
+    })
+    .catch(function (erro) {
+      if (erro.message === "User registered with a different password") {
+        avisoIdentificacao("Senha errada (ou esse nome já existe).");
+      } else {
+        avisoIdentificacao("Erro do servidor: " + erro.message);
+      }
+    });
+}
+
+
+function iniciarSessao(nome, senha) {
   nomeJogador = nome;
+  senhaJogador = senha;
+  avisoIdentificacao("");
   document.getElementById("nomeSessao").textContent = nome;
   document.getElementById("semSessao").classList.add("escondido");
   document.getElementById("comSessao").classList.remove("escondido");
@@ -61,7 +80,11 @@ function iniciarSessao(nome) {
 
 
 function sair() {
+  if (jogo instanceof OnlineGame && jogo.modo !== "fimDeJogo") {
+    jogo.desistir();
+  }
   nomeJogador = "Anónimo";
+  senhaJogador = null;
   document.getElementById("comSessao").classList.add("escondido");
   document.getElementById("semSessao").classList.remove("escondido");
   mostrarSeparador("entrar");

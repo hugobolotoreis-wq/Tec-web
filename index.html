@@ -13,7 +13,7 @@
 
   <header id="logotipo">
     <h1>ALQUERQUE</h1>
-    <p>Tecnologias Web - 1ª entrega</p>
+    <p>Tecnologias Web - 2ª entrega</p>
   </header>
 
   <main id="principal">
@@ -62,9 +62,9 @@
         <label for="adversario">Adversário</label>
         <select id="adversario">
           <option value="computador">Computador</option>
-          <option value="jogador" disabled>Outro jogador</option>
+          <option value="jogador">Outro jogador (em rede)</option>
         </select>
-        <p class="nota">Jogar contra outro jogador fica para a 2ª entrega.</p>
+        <p class="nota">Para jogar em rede tens de entrar primeiro.</p>
 
         <label for="primeiro">Quem joga primeiro</label>
         <select id="primeiro">
@@ -102,7 +102,7 @@
         <h2>Tabuleiro</h2>
         <p id="vez">Jogo parado</p>
         <div id="tabuleiro">
-          <div id="linhas"></div>
+          <canvas id="linhas" width="400" height="400"></canvas>
           <div id="pecas"></div>
         </div>
         <p id="contagem">Peças azuis: 12 | Peças vermelhas: 12</p>
@@ -118,7 +118,8 @@
     <h2>Instruções</h2>
 
     <h3>Objetivo</h3>
-    <p>Tu jogas com as peças azuis (em baixo) e o computador com as vermelhas (em cima).
+    <p>Contra o computador, tu jogas com as peças azuis (em baixo) e o computador com as
+      vermelhas (em cima). Em rede, quem entra primeiro fica com as azuis e começa.
       Perde quem, na sua vez, não tiver peças ou não conseguir fazer nenhuma jogada.</p>
 
     <h3>Tabuleiro</h3>
@@ -159,12 +160,26 @@
       <li>O empate só acontece se o computador aceitar.</li>
     </ul>
 
+    <h3>Jogar em rede</h3>
+    <ul>
+      <li>Entra com o teu utilizador e senha (se o nome for novo, fica registado).</li>
+      <li>Em "Adversário" escolhe "Outro jogador" e carrega em "Iniciar jogo". Ficas à espera
+        até outro jogador entrar.</li>
+      <li>Na tua vez: se puderes soprar, clica primeiro na peça do adversário. Depois clica na
+        tua peça e no destino. Numa captura clica em cada destino e, no fim, clica outra vez
+        na última casa para terminar a jogada.</li>
+      <li>Clicar outra vez na peça escolhida anula a escolha.</li>
+      <li>Tens 2 minutos para jogar, senão perdes. O empate pode ser proposto a qualquer
+        momento e acaba o jogo quando os dois o aceitam.</li>
+    </ul>
+
     <button type="button" id="fecharInstrucoes">Fechar</button>
   </div>
 
   <div id="painelClassificacoes" class="painel escondido">
     <h2>Classificações</h2>
-    <table id="tabelaClassificacoes">
+    <h3>Contra o computador</h3>
+    <table id="tabelaClassificacoes" class="tabela">
       <thead>
         <tr>
           <th>Jogador</th>
@@ -176,13 +191,26 @@
       </thead>
       <tbody id="corpoClassificacoes"></tbody>
     </table>
+    <h3>Em rede</h3>
+    <table id="tabelaRanking" class="tabela">
+      <thead>
+        <tr>
+          <th>Jogador</th>
+          <th>Vitórias</th>
+          <th>Jogos</th>
+        </tr>
+      </thead>
+      <tbody id="corpoRanking"></tbody>
+    </table>
     <button type="button" id="fecharClassificacoes">Fechar</button>
   </div>
 
   <script src="js/constantes.js"></script>
+  <script src="js/servidor.js"></script>
   <script src="js/pecas.js"></script>
   <script src="js/tabuleiro.js"></script>
   <script src="js/jogo.js"></script>
+  <script src="js/rede.js"></script>
   <script src="js/ia.js"></script>
   <script src="js/interface.js"></script>
   <script src="js/classificacoes.js"></script>

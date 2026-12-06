@@ -1,20 +1,21 @@
-#tabelaClassificacoes {
+.tabela {
   border-collapse: collapse;
   width: 100%;
+  margin-bottom: 14px;
 }
 
-#tabelaClassificacoes th,
-#tabelaClassificacoes td {
+.tabela th,
+.tabela td {
   border: 1px solid #c9d6cd;
   padding: 8px;
   text-align: left;
 }
 
-#tabelaClassificacoes th {
+.tabela th {
   color: #ffffff;
   background-color: #2e7d4f;
 }
 
-#tabelaClassificacoes tr:nth-child(even) td {
+.tabela tr:nth-child(even) td {
   background-color: #f1f6f2;
 }

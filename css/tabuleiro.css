@@ -40,23 +40,6 @@
   left: 0;
 }
 
-/* os quadrados vizinhos sobrepõem as bordas, por isso a linha não fica a dobrar */
-.quadrado {
-  position: absolute;
-  width: 83px;
-  height: 83px;
-  box-sizing: border-box;
-  border: 3px solid #a5d6b4;
-}
-
-.quadrado.diagDesce {
-  background-image: linear-gradient(to right top, transparent calc(50% - 1.5px), #a5d6b4 calc(50% - 1.5px), #a5d6b4 calc(50% + 1.5px), transparent calc(50% + 1.5px));
-}
-
-.quadrado.diagSobe {
-  background-image: linear-gradient(to right bottom, transparent calc(50% - 1.5px), #a5d6b4 calc(50% - 1.5px), #a5d6b4 calc(50% + 1.5px), transparent calc(50% + 1.5px));
-}
-
 .posicao {
   position: absolute;
   width: 50px;
