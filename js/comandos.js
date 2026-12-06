@@ -39,6 +39,7 @@ function fecharPainel(id) {
 
 function prepararPagina() {
   prepararIdentificacao();
+  desenharLinhas();
   document.getElementById("adversario").addEventListener("change", atualizarConfiguracao);
   document.getElementById("botaoIniciar").addEventListener("click", iniciarJogo);
   document.getElementById("botaoEmpate").addEventListener("click", function () {

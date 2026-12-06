@@ -4,35 +4,32 @@ function centro(indice) {
 }
 
 
-// O tabuleiro (linhas e última jogada) é desenhado num canvas por baixo das peças
+// As linhas do tabuleiro são 16 quadrados (bordas + uma diagonal cada), desenhados uma vez
 function desenharLinhas() {
-  const canvas = document.getElementById("linhas");
+  const div = document.getElementById("linhas");
+  for (let l = 0; l < TAMANHO - 1; l++) {
+    for (let c = 0; c < TAMANHO - 1; c++) {
+      const quadrado = document.createElement("div");
+      quadrado.classList.add("quadrado");
+      if (new Position(l, c).temDiagonais()) {
+        quadrado.classList.add("diagDesce");
+      } else {
+        quadrado.classList.add("diagSobe");
+      }
+      // a borda tem 3px, por isso recua 1.5px para a linha ficar centrada
+      quadrado.style.left = (centro(c) - 1.5) + "px";
+      quadrado.style.top = (centro(l) - 1.5) + "px";
+      div.appendChild(quadrado);
+    }
+  }
+}
+
+// O caminho da jogada é desenhado num canvas transparente entre as linhas e as peças
+function desenharCaminho() {
+  const canvas = document.getElementById("caminho");
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#a5d6b4";
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  for (let i = 0; i < TAMANHO; i++) {
-    tracar(ctx, i, 0, i, TAMANHO - 1);
-    tracar(ctx, 0, i, TAMANHO - 1, i);
-  }
-  tracar(ctx, 0, 0, 4, 4);
-  tracar(ctx, 0, 4, 4, 0);
-  tracar(ctx, 0, 2, 2, 4);
-  tracar(ctx, 2, 4, 4, 2);
-  tracar(ctx, 4, 2, 2, 0);
-  tracar(ctx, 2, 0, 0, 2);
-  desenharCaminho(ctx, jogo.caminhoParaDesenhar());
-}
-
-function tracar(ctx, linha1, coluna1, linha2, coluna2) {
-  ctx.beginPath();
-  ctx.moveTo(centro(coluna1), centro(linha1));
-  ctx.lineTo(centro(coluna2), centro(linha2));
-  ctx.stroke();
-}
-
-function desenharCaminho(ctx, caminho) {
+  const caminho = jogo.caminhoParaDesenhar();
   if (caminho.length < 2) {
     return;
   }
@@ -63,7 +60,7 @@ function desenharTabuleiro() {
       div.appendChild(criarPosicao(l, c));
     }
   }
-  desenharLinhas();
+  desenharCaminho();
   atualizarInformacao();
 }
 
@@ -158,12 +155,7 @@ function marcarDestaques(circulo, pos) {
       circulo.classList.add("clicavel");
     }
   } else if (jogo.modo === "rede") {
-    if (contemPosicao(jogo.ultimoCaminho, pos)) {
-      circulo.classList.add("selecionada");
-    }
-    if (jogo.vez === nomeJogador) {
-      circulo.classList.add("clicavel");
-    }
+    marcarDestaquesRede(circulo, pos);
   } else if (jogo.modo === "capturaMultipla") {
     if (pos.igual(jogo.posicaoAtual())) {
       circulo.classList.add("selecionada");
@@ -176,6 +168,37 @@ function marcarDestaques(circulo, pos) {
   }
 }
 
+
+// Em rede: os mesmos destaques do jogo contra o computador, calculados com o estado do update
+function marcarDestaquesRede(circulo, pos) {
+  if (jogo.vez !== nomeJogador) {
+    if (contemPosicao(jogo.ultimoCaminho, pos)) {
+      circulo.classList.add("selecionada");
+    }
+    return;
+  }
+  const caminho = jogo.jogadaEmCurso();
+  if (caminho.length === 0) {
+    marcarPecaComJogada(circulo, pos);
+    if (jogo.sopro === null && contemPosicao(jogo.sopraveis, pos)) {
+      circulo.classList.add("sopravel");
+      circulo.classList.add("clicavel");
+    }
+    return;
+  }
+  const ultima = caminho[caminho.length - 1];
+  if (pos.igual(caminho[0])) {
+    circulo.classList.add("selecionada");
+  }
+  // com só a origem, clicar nela larga a peça; numa captura, clicar na última casa termina-a
+  if (pos.igual(ultima)) {
+    circulo.classList.add("clicavel");
+  }
+  if (contemPosicao(jogo.destinos(), pos)) {
+    circulo.classList.add("destino");
+    circulo.classList.add("clicavel");
+  }
+}
 
 function marcarPecaComJogada(circulo, pos) {
   if (jogo.jogadasDaPeca(pos).length === 0) {
