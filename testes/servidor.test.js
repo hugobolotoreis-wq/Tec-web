@@ -1,4 +1,4 @@
-// Testes do servidor: node --test testes/
+// Testes do servidor: node --test (na raiz do projeto)
 // Arranca o index.js numa porta e numa pasta de dados temporárias
 const test = require("node:test");
 const assert = require("node:assert");
