@@ -115,16 +115,25 @@ class OnlineGame {
     let texto;
     if (this.vez === nomeJogador) {
       texto = "É a tua vez (jogas com as " + this.nomeCor(nomeJogador) + ").";
-      if (this.ultimoCaminho.length > 1) {
+      if (this.emCaptura()) {
         texto = texto + " Continua a captura, ou clica outra vez na última casa para terminar.";
       }
     } else {
-      texto = "Vez de " + this.vez + " (" + this.nomeCor(this.vez) + ").";
+      texto = "Vez de " + this.vez + " (" + this.nomeCor(this.vez) + "). Jogas com as " + this.nomeCor(nomeJogador) + ".";
     }
     if (this.empateProposto) {
       texto = texto + " " + this.adversario + " propôs empate: carrega em Aceitar empate.";
     }
     mostrarVez(texto);
+  }
+
+  // Numa captura a peça ainda está na casa de partida; depois de uma jogada simples do adversário essa casa fica vazia
+  emCaptura() {
+    if (this.ultimoCaminho.length < 2) {
+      return false;
+    }
+    const peca = this.tabuleiro.obterPeca(this.ultimoCaminho[0]);
+    return peca !== null && peca.cor === corDoServidor(this.cores[nomeJogador]);
   }
 
   nomeCor(nick) {
