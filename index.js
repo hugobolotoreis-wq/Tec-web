@@ -3,7 +3,7 @@ const http = require("http");
 const pedidos = require("./servidor/pedidos");
 const estaticos = require("./servidor/estaticos");
 
-const GRUPO = 99;
+const GRUPO = 11;
 const PORTA = 8100 + GRUPO;
 
 // No twserver o servidor também é chamado com o prefixo /grupoXX
