@@ -81,7 +81,6 @@ function obter(pecas, pos) {
   return pecas[pos.row][pos.column];
 }
 
-// Destinos dos movimentos simples da peça em pos
 function movimentos(pecas, pos) {
   const cor = obter(pecas, pos);
   const lista = [];

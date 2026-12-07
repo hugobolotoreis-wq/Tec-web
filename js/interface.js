@@ -24,7 +24,6 @@ function desenharLinhas() {
   }
 }
 
-// O caminho da jogada é desenhado num canvas transparente entre as linhas e as peças
 function desenharCaminho() {
   const canvas = document.getElementById("caminho");
   const ctx = canvas.getContext("2d");
@@ -169,10 +168,9 @@ function marcarDestaques(circulo, pos) {
 }
 
 
-// Em rede: os mesmos destaques do jogo contra o computador, calculados com o estado do update
 function marcarDestaquesRede(circulo, pos) {
   if (jogo.vez !== nomeJogador) {
-    // como contra o computador: só a peça que o adversário está a jogar, nunca casas vazias
+    // só a peça que o adversário está a jogar, nunca casas vazias
     const emCurso = jogo.jogadaEmCurso();
     if (emCurso.length > 0 && pos.igual(emCurso[emCurso.length - 1])) {
       circulo.classList.add("selecionada");

@@ -1,5 +1,5 @@
 // PEDIDOS AO SERVIDOR
-// Faz um POST com os dados em JSON. Se a resposta trouxer "error", a promessa falha com essa mensagem
+// Se a resposta trouxer "error", a promessa falha com essa mensagem
 function pedido(funcao, dados) {
   return fetch(SERVIDOR + funcao, {
     method: "POST",

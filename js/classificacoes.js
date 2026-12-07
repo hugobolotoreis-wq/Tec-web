@@ -79,7 +79,6 @@ function preencherClassificacoes() {
 }
 
 
-// Jogos em rede: a tabela vem do servidor (ranking do grupo)
 function preencherRanking() {
   const corpo = document.getElementById("corpoRanking");
   limparTabela(corpo);

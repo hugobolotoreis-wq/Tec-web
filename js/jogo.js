@@ -145,7 +145,6 @@ class Game {
     this.capturadas.push(saltada);
   }
 
-  // A jogada em curso, ou a última que se fez, para marcar no canvas
   caminhoParaDesenhar() {
     if (this.caminho.length > 1) {
       return this.caminho;
