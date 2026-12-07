@@ -44,8 +44,8 @@ class OnlineGame {
     this.ultimoCaminho = [];
     this.empateProposto = false;
     this.sopro = null;            // peça soprada nesta vez (o servidor só a tira no fim da jogada)
-    this.sopraveis = [];          // peças do adversário que posso soprar nesta vez
-    this.podiamCapturar = [];     // as minhas peças que podem capturar
+    this.sopraveis = [];
+    this.podiamCapturar = [];
     this.tabuleiroJogada = new Board();
   }
 
@@ -168,8 +168,7 @@ class OnlineGame {
     this.terminarCapturaSemSaltos();
   }
 
-  // Como contra o computador: se a captura já não pode continuar, termina-a (o protocolo
-  // pede que se repita a última casa)
+  // Se a captura já não pode continuar, termina-a (o protocolo pede que se repita a última casa)
   terminarCapturaSemSaltos() {
     if (this.modo !== "rede" || this.vez !== nomeJogador || this.aTerminar) {
       return;
@@ -237,13 +236,11 @@ class OnlineGame {
         this.sopro = this.ultimoCaminho[0];
       }
     }
-    // O tabuleiro da jogada, já sem a peça soprada (como pecasDaJogada no servidor)
     this.tabuleiroJogada = this.pecas.copiar();
     if (this.sopro !== null) {
       this.tabuleiroJogada.removerPeca(this.sopro);
     }
-    // O que se desenha, como contra o computador: soprada e capturadas a cinzento e a
-    // peça que captura já na casa onde está
+    // O que se desenha: soprada e capturadas a cinzento e a peça que captura já na casa onde está
     const visivel = this.pecas.copiar();
     if (this.sopro !== null) {
       visivel.obterPeca(this.sopro).capturada = true;
@@ -268,7 +265,6 @@ class OnlineGame {
     return corDoServidor(this.cores[nomeJogador]);
   }
 
-  // O caminho da jogada em curso de quem tem a vez, ou [] se ainda não escolheu peça
   jogadaEmCurso() {
     if (this.ultimoCaminho.length === 0) {
       return [];
@@ -280,7 +276,6 @@ class OnlineGame {
     return [];
   }
 
-  // Movimentos e primeiros saltos de uma peça minha, para os destaques
   jogadasDaPeca(pos) {
     const peca = this.tabuleiroJogada.obterPeca(pos);
     if (peca === null || peca.cor !== this.minhaCor()) {
@@ -384,7 +379,6 @@ class OnlineGame {
     });
   }
 
-  // Como contra o computador: a jogada em curso, ou a última que se fez (capturas incluídas)
   caminhoParaDesenhar() {
     const emCurso = this.jogadaEmCurso();
     if (emCurso.length > 1) {

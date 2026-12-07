@@ -4,7 +4,7 @@ const pedidos = require("./servidor/pedidos");
 const estaticos = require("./servidor/estaticos");
 
 const GRUPO = 11;
-const PORTA = Number(process.env.PORTA) || 8100 + GRUPO;  // PORTA=9000 node index.js para testar
+const PORTA = Number(process.env.PORTA) || 8100 + GRUPO;
 
 // No twserver o servidor também é chamado com o prefixo /grupoXX
 function tirarPrefixo(caminho) {
@@ -69,7 +69,7 @@ function processar(req, res) {
   }
 }
 
-// Um erro inesperado num pedido responde 500 em vez de parar o servidor (e os jogos de todos)
+// Um erro num pedido responde 500 em vez de parar o servidor
 function processarComSeguranca(req, res) {
   try {
     processar(req, res);

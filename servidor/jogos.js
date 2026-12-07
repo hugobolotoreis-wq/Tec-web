@@ -13,7 +13,6 @@ function existe(id, nick) {
   return jogos[id] !== undefined && jogos[id].jogadores.includes(nick);
 }
 
-// O jogo (a decorrer ou à espera) em que o nick já está, ou undefined
 function jogoDe(nick) {
   for (const id in jogos) {
     if (jogos[id].jogadores.includes(nick)) {
@@ -170,7 +169,6 @@ function draw(id, nick) {
   return null;
 }
 
-// O tabuleiro da jogada em curso, já sem a peça soprada
 function pecasDaJogada(jogo) {
   const pecas = regras.copiar(jogo.pecas);
   if (jogo.sopro !== null) {
