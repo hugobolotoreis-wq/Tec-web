@@ -172,7 +172,9 @@ function marcarDestaques(circulo, pos) {
 // Em rede: os mesmos destaques do jogo contra o computador, calculados com o estado do update
 function marcarDestaquesRede(circulo, pos) {
   if (jogo.vez !== nomeJogador) {
-    if (contemPosicao(jogo.ultimoCaminho, pos)) {
+    // como contra o computador: só a peça que o adversário está a jogar, nunca casas vazias
+    const emCurso = jogo.jogadaEmCurso();
+    if (emCurso.length > 0 && pos.igual(emCurso[emCurso.length - 1])) {
       circulo.classList.add("selecionada");
     }
     return;
@@ -187,7 +189,8 @@ function marcarDestaquesRede(circulo, pos) {
     return;
   }
   const ultima = caminho[caminho.length - 1];
-  if (pos.igual(caminho[0])) {
+  // a peça que joga: na origem, ou (a meio de uma captura) na casa onde já está
+  if (pos.igual(ultima)) {
     circulo.classList.add("selecionada");
   }
   // com só a origem, clicar nela larga a peça; numa captura, clicar na última casa termina-a
