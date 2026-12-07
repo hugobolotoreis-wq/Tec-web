@@ -28,7 +28,12 @@ function casasDoMeio(caminho) {
 
 class OnlineGame {
   constructor() {
-    this.tabuleiro = new Board();
+    this.tabuleiro = new Board();  // o que se desenha: a peça que captura já no destino
+    this.pecas = new Board();      // o tabuleiro do servidor (só muda no fim de cada jogada)
+    this.fila = [];                // mensagens do update à espera que acabe uma animação
+    this.aAnimar = false;
+    this.aTerminar = false;        // já pedi o fim da captura (repetir a última casa)
+    this.caminhoFeito = [];        // a última jogada acabada, para o tracejado
     this.modo = "fimDeJogo";
     this.jogoId = null;
     this.fonte = null;
@@ -78,12 +83,55 @@ class OnlineGame {
     };
   }
 
+  // As mensagens aplicam-se por ordem; um passo da jogada desliza antes de se aplicar
   receber(dados) {
+    this.fila.push(dados);
+    this.processarFila();
+  }
+
+  processarFila() {
+    while (this.fila.length > 0 && !this.aAnimar) {
+      const dados = this.fila.shift();
+      const passo = this.passoAAnimar(dados);
+      if (passo === null) {
+        this.aplicar(dados);
+      } else {
+        this.aAnimar = true;
+        animarPeca(passo[0], passo[1]);
+        const self = this;
+        setTimeout(function () {
+          self.aAnimar = false;
+          self.aplicar(dados);
+          self.processarFila();
+        }, ANIMACAO);
+      }
+    }
+  }
+
+  // [origem, destino] do passo que esta mensagem acrescenta à jogada em curso, ou null:
+  // um salto (o selected cresce uma casa) ou o fim de um movimento simples ([origem, fim])
+  passoAAnimar(dados) {
+    if (dados.selected === undefined || dados.turn === undefined) {
+      return null;
+    }
+    const novo = posicoesDoServidor(dados.selected);
+    const caminho = this.jogadaEmCurso();
+    const n = novo.length;
+    if (dados.turn === this.vez && n >= 2 && caminho.length === n - 1 && caminho[0].igual(novo[0])) {
+      return [novo[n - 2], novo[n - 1]];
+    }
+    if (dados.turn !== this.vez && n === 2 && caminho.length === 1 && caminho[0].igual(novo[0])) {
+      return [novo[0], novo[1]];
+    }
+    return null;
+  }
+
+  aplicar(dados) {
     if (dados.error !== undefined) {
       mostrarMensagem("Erro do servidor: " + dados.error);
       return;
     }
-    const tabuleiroAnterior = this.tabuleiro;
+    const tabuleiroAnterior = this.pecas;
     const caminhoAnterior = this.ultimoCaminho;
     if (dados.players !== undefined) {
       this.cores = dados.players;
@@ -117,6 +165,21 @@ class OnlineGame {
       this.mostrarVez();
     }
     desenharTabuleiro();
+    this.terminarCapturaSemSaltos();
+  }
+
+  // Como contra o computador: se a captura já não pode continuar, termina-a (o protocolo
+  // pede que se repita a última casa)
+  terminarCapturaSemSaltos() {
+    if (this.modo !== "rede" || this.vez !== nomeJogador || this.aTerminar) {
+      return;
+    }
+    const caminho = this.jogadaEmCurso();
+    if (caminho.length >= 2 && this.destinos().length === 0) {
+      this.aTerminar = true;
+      const fim = caminho[caminho.length - 1];
+      this.enviarClique(fim.linha, fim.coluna);
+    }
   }
 
   // Fim de uma jogada. Se quem jogou foi o adversário, calcula as peças que posso soprar
@@ -153,29 +216,47 @@ class OnlineGame {
     }
     this.sopraveis = sopraveis;
     this.sopro = null;
+    this.aTerminar = false;
+    // A jogada que acabou: [origem, fim] num movimento; numa captura o servidor manda
+    // selected [] e o caminho é o da vez anterior
+    if (this.ultimoCaminho.length >= 2) {
+      this.caminhoFeito = this.ultimoCaminho;
+    } else if (caminhoAnterior.length >= 2) {
+      this.caminhoFeito = caminhoAnterior;
+    } else {
+      this.caminhoFeito = [];
+    }
   }
 
   // O selected a meio de uma vez: [peça do adversário] é um sopro; se começa numa peça
   // de quem joga, é a jogada em curso (as capturadas ainda estão no tabuleiro)
   lerJogadaEmCurso() {
     if (this.ultimoCaminho.length === 1) {
-      const peca = this.tabuleiro.obterPeca(this.ultimoCaminho[0]);
+      const peca = this.pecas.obterPeca(this.ultimoCaminho[0]);
       if (peca !== null && peca.cor !== this.jogadorAtual) {
         this.sopro = this.ultimoCaminho[0];
       }
     }
-    if (this.sopro !== null) {
-      this.tabuleiro.obterPeca(this.sopro).capturada = true;
-    }
-    const capturadas = casasDoMeio(this.jogadaEmCurso());
-    for (let i = 0; i < capturadas.length; i++) {
-      this.tabuleiro.obterPeca(capturadas[i]).capturada = true;
-    }
     // O tabuleiro da jogada, já sem a peça soprada (como pecasDaJogada no servidor)
-    this.tabuleiroJogada = this.tabuleiro.copiar();
+    this.tabuleiroJogada = this.pecas.copiar();
     if (this.sopro !== null) {
       this.tabuleiroJogada.removerPeca(this.sopro);
     }
+    // O que se desenha, como contra o computador: soprada e capturadas a cinzento e a
+    // peça que captura já na casa onde está
+    const visivel = this.pecas.copiar();
+    if (this.sopro !== null) {
+      visivel.obterPeca(this.sopro).capturada = true;
+    }
+    const caminho = this.jogadaEmCurso();
+    const capturadas = casasDoMeio(caminho);
+    for (let i = 0; i < capturadas.length; i++) {
+      visivel.obterPeca(capturadas[i]).capturada = true;
+    }
+    if (caminho.length >= 2) {
+      visivel.moverPeca(caminho[0], caminho[caminho.length - 1]);
+    }
+    this.tabuleiro = visivel;
     if (this.vez === nomeJogador) {
       this.podiamCapturar = this.tabuleiroJogada.pecasQuePodemCapturar(this.minhaCor());
     } else {
@@ -192,8 +273,8 @@ class OnlineGame {
     if (this.ultimoCaminho.length === 0) {
       return [];
     }
-    const peca = this.tabuleiro.obterPeca(this.ultimoCaminho[0]);
-    if (peca !== null && peca.cor === this.jogadorAtual && !peca.capturada) {
+    const peca = this.pecas.obterPeca(this.ultimoCaminho[0]);
+    if (peca !== null && peca.cor === this.jogadorAtual) {
       return this.ultimoCaminho;
     }
     return [];
@@ -231,11 +312,11 @@ class OnlineGame {
   }
 
   lerPecas(pieces) {
-    this.tabuleiro = new Board();
+    this.pecas = new Board();
     for (let l = 0; l < TAMANHO; l++) {
       for (let c = 0; c < TAMANHO; c++) {
         if (pieces[l][c] !== null) {
-          this.tabuleiro.casas[l][c] = new Piece(corDoServidor(pieces[l][c]));
+          this.pecas.casas[l][c] = new Piece(corDoServidor(pieces[l][c]));
         }
       }
     }
@@ -282,13 +363,17 @@ class OnlineGame {
 
   // Cada clique é um notify; o tabuleiro só muda quando chega o update
   cliqueCasa(linha, coluna) {
-    if (this.modo !== "rede") {
+    if (this.modo !== "rede" || this.aAnimar) {
       return;
     }
     if (this.vez !== nomeJogador) {
       mostrarMensagem("Não é a tua vez.");
       return;
     }
+    this.enviarClique(linha, coluna);
+  }
+
+  enviarClique(linha, coluna) {
     pedido("notify", {
       nick: nomeJogador,
       password: senhaJogador,
@@ -299,8 +384,13 @@ class OnlineGame {
     });
   }
 
+  // Como contra o computador: a jogada em curso, ou a última que se fez (capturas incluídas)
   caminhoParaDesenhar() {
-    return this.ultimoCaminho;
+    const emCurso = this.jogadaEmCurso();
+    if (emCurso.length > 1) {
+      return emCurso;
+    }
+    return this.caminhoFeito;
   }
 
   proporEmpate() {
