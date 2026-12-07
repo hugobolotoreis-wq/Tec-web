@@ -90,6 +90,11 @@ select {
   background-color: #ffffff;
 }
 
+select:disabled {
+  color: #9aa59e;
+  background-color: #eef2ef;
+}
+
 input:focus,
 select:focus {
   outline: 2px solid #a5d6b4;

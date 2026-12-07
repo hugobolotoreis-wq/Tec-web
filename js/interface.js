@@ -4,6 +4,7 @@ function centro(indice) {
 }
 
 
+// As linhas do tabuleiro são 16 quadrados (bordas + uma diagonal cada), desenhados uma vez
 function desenharLinhas() {
   const div = document.getElementById("linhas");
   for (let l = 0; l < TAMANHO - 1; l++) {
@@ -23,6 +24,32 @@ function desenharLinhas() {
   }
 }
 
+// O caminho da jogada é desenhado num canvas transparente entre as linhas e as peças
+function desenharCaminho() {
+  const canvas = document.getElementById("caminho");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const caminho = jogo.caminhoParaDesenhar();
+  if (caminho.length < 2) {
+    return;
+  }
+  ctx.save();
+  ctx.strokeStyle = "rgba(241, 196, 15, 0.9)";
+  ctx.lineWidth = 7;
+  ctx.setLineDash([12, 8]);
+  ctx.beginPath();
+  ctx.moveTo(centro(caminho[0].coluna), centro(caminho[0].linha));
+  for (let i = 1; i < caminho.length; i++) {
+    ctx.lineTo(centro(caminho[i].coluna), centro(caminho[i].linha));
+  }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(241, 196, 15, 0.9)";
+  ctx.beginPath();
+  ctx.arc(centro(caminho[0].coluna), centro(caminho[0].linha), 10, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
 function desenharTabuleiro() {
   const div = document.getElementById("pecas");
   while (div.firstChild) {
@@ -33,6 +60,7 @@ function desenharTabuleiro() {
       div.appendChild(criarPosicao(l, c));
     }
   }
+  desenharCaminho();
   atualizarInformacao();
 }
 
@@ -47,6 +75,19 @@ function atualizarInformacao() {
   vez.classList.remove("vezVermelha");
   if (jogo.modo === "fimDeJogo") {
     vez.textContent = "Jogo parado";
+  } else if (jogo.modo === "esperaAdversario") {
+    vez.textContent = "À espera de adversário";
+  } else if (jogo instanceof OnlineGame) {
+    if (jogo.vez === nomeJogador) {
+      vez.textContent = "Vez: tu";
+    } else {
+      vez.textContent = "Vez: " + jogo.vez;
+    }
+    if (jogo.jogadorAtual === COR_HUMANO) {
+      vez.classList.add("vezAzul");
+    } else {
+      vez.classList.add("vezVermelha");
+    }
   } else if (jogo.jogadorAtual === COR_HUMANO) {
     vez.textContent = "Vez: tu (azuis)";
     vez.classList.add("vezAzul");
@@ -113,6 +154,8 @@ function marcarDestaques(circulo, pos) {
       circulo.classList.add("destino");
       circulo.classList.add("clicavel");
     }
+  } else if (jogo.modo === "rede") {
+    marcarDestaquesRede(circulo, pos);
   } else if (jogo.modo === "capturaMultipla") {
     if (pos.igual(jogo.posicaoAtual())) {
       circulo.classList.add("selecionada");
@@ -125,6 +168,37 @@ function marcarDestaques(circulo, pos) {
   }
 }
 
+
+// Em rede: os mesmos destaques do jogo contra o computador, calculados com o estado do update
+function marcarDestaquesRede(circulo, pos) {
+  if (jogo.vez !== nomeJogador) {
+    if (contemPosicao(jogo.ultimoCaminho, pos)) {
+      circulo.classList.add("selecionada");
+    }
+    return;
+  }
+  const caminho = jogo.jogadaEmCurso();
+  if (caminho.length === 0) {
+    marcarPecaComJogada(circulo, pos);
+    if (jogo.sopro === null && contemPosicao(jogo.sopraveis, pos)) {
+      circulo.classList.add("sopravel");
+      circulo.classList.add("clicavel");
+    }
+    return;
+  }
+  const ultima = caminho[caminho.length - 1];
+  if (pos.igual(caminho[0])) {
+    circulo.classList.add("selecionada");
+  }
+  // com só a origem, clicar nela larga a peça; numa captura, clicar na última casa termina-a
+  if (pos.igual(ultima)) {
+    circulo.classList.add("clicavel");
+  }
+  if (contemPosicao(jogo.destinos(), pos)) {
+    circulo.classList.add("destino");
+    circulo.classList.add("clicavel");
+  }
+}
 
 function marcarPecaComJogada(circulo, pos) {
   if (jogo.jogadasDaPeca(pos).length === 0) {

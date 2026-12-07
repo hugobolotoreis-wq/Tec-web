@@ -13,3 +13,7 @@ const ANIMACAO = 300;           // tempo (em ms) que uma peça demora a deslizar
 // [variação da linha, variação da coluna]
 const DIRECOES_TODAS = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
 const DIRECOES_RETAS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+// SERVIDOR
+const GRUPO = 11;
+const SERVIDOR = "http://twserver.alunos.dcc.fc.up.pt/grupo11/";

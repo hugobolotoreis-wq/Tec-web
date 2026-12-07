@@ -31,7 +31,38 @@ function entrar() {
     avisoIdentificacao("Preenche o utilizador e a senha.");
     return;
   }
-  iniciarSessao(nome);
+  avisoIdentificacao("A verificar...");
+  verificarConta(nome, senha)
+    .then(function (existe) {
+      if (existe) {
+        iniciarSessao(nome, senha);
+      } else {
+        avisoIdentificacao("Utilizador ou senha errados. Se ainda não tens conta, usa Registar.");
+      }
+    })
+    .catch(function (erro) {
+      avisoIdentificacao("Erro do servidor: " + erro.message);
+    });
+}
+
+
+// O protocolo não tem login: o register cria a conta se o nick for novo. Para o Entrar não
+// criar contas, verifica-se a senha com um pedido que só autentica: um leave sem jogo
+// responde "Invalid game reference" se o nick e a senha estão certos, e 401 se não.
+function verificarConta(nome, senha) {
+  return pedido("leave", { nick: nome, password: senha, game: "" })
+    .then(function () {
+      return true;
+    })
+    .catch(function (erro) {
+      if (erro.message === "Invalid game reference") {
+        return true;
+      }
+      if (erro.message === "Invalid nick or password") {
+        return false;
+      }
+      throw erro;
+    });
 }
 
 
@@ -47,12 +78,33 @@ function registar() {
     avisoIdentificacao("As senhas não são iguais.");
     return;
   }
-  iniciarSessao(nome);
+  avisoIdentificacao("A verificar...");
+  // Se o nome já existe (com esta ou outra senha) não é um registo: manda para o Entrar
+  verificarConta(nome, senha)
+    .then(function (existe) {
+      if (existe) {
+        avisoIdentificacao("Esse nome já está registado. Usa Entrar.");
+        return;
+      }
+      return pedido("register", { nick: nome, password: senha })
+        .then(function () {
+          iniciarSessao(nome, senha);
+        });
+    })
+    .catch(function (erro) {
+      if (erro.message === "User registered with a different password") {
+        avisoIdentificacao("Esse nome já está registado. Escolhe outro.");
+      } else {
+        avisoIdentificacao("Erro do servidor: " + erro.message);
+      }
+    });
 }
 
 
-function iniciarSessao(nome) {
+function iniciarSessao(nome, senha) {
   nomeJogador = nome;
+  senhaJogador = senha;
+  avisoIdentificacao("");
   document.getElementById("nomeSessao").textContent = nome;
   document.getElementById("semSessao").classList.add("escondido");
   document.getElementById("comSessao").classList.remove("escondido");
@@ -61,7 +113,11 @@ function iniciarSessao(nome) {
 
 
 function sair() {
+  if (jogo instanceof OnlineGame && jogo.modo !== "fimDeJogo") {
+    jogo.desistir();
+  }
   nomeJogador = "Anónimo";
+  senhaJogador = null;
   document.getElementById("comSessao").classList.add("escondido");
   document.getElementById("semSessao").classList.remove("escondido");
   mostrarSeparador("entrar");

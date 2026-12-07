@@ -1,9 +1,31 @@
 // COMANDOS
 
 function iniciarJogo() {
-  const nivel = document.getElementById("nivel").value;
-  const primeiro = document.getElementById("primeiro").value;
-  jogo.iniciar(nivel, primeiro === "eu");
+  if (jogo instanceof OnlineGame && jogo.modo !== "fimDeJogo") {
+    mostrarMensagem("Tens um jogo em rede a decorrer: desiste primeiro.");
+    return;
+  }
+  clearTimeout(jogo.temporizador);
+  if (document.getElementById("adversario").value === "jogador") {
+    if (senhaJogador === null) {
+      mostrarMensagem("Para jogar contra outro jogador tens de entrar primeiro (Identificação).");
+      return;
+    }
+    jogo = new OnlineGame();
+    jogo.iniciar();
+  } else {
+    const nivel = document.getElementById("nivel").value;
+    const primeiro = document.getElementById("primeiro").value;
+    jogo = new Game();
+    jogo.iniciar(nivel, primeiro === "eu");
+  }
+}
+
+// Quem começa e o nível só contam contra o computador
+function atualizarConfiguracao() {
+  const contraComputador = document.getElementById("adversario").value === "computador";
+  document.getElementById("primeiro").disabled = !contraComputador;
+  document.getElementById("nivel").disabled = !contraComputador;
 }
 
 function abrirPainel(id) {
@@ -17,6 +39,8 @@ function fecharPainel(id) {
 
 function prepararPagina() {
   prepararIdentificacao();
+  desenharLinhas();
+  document.getElementById("adversario").addEventListener("change", atualizarConfiguracao);
   document.getElementById("botaoIniciar").addEventListener("click", iniciarJogo);
   document.getElementById("botaoEmpate").addEventListener("click", function () {
     jogo.proporEmpate();
@@ -32,12 +56,12 @@ function prepararPagina() {
   });
   document.getElementById("botaoClassificacoes").addEventListener("click", function () {
     preencherClassificacoes();
+    preencherRanking();
     abrirPainel("painelClassificacoes");
   });
   document.getElementById("fecharClassificacoes").addEventListener("click", function () {
     fecharPainel("painelClassificacoes");
   });
-  desenharLinhas();
   desenharTabuleiro();
 }
 
@@ -45,5 +69,6 @@ function prepararPagina() {
 //PLAY
 
 let nomeJogador = "Anónimo";
-const jogo = new Game();
+let senhaJogador = null;
+let jogo = new Game();
 prepararPagina();
